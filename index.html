@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- A-Frame -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <!-- MindAR -->
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <title>AR Video Playback</title>
+  </head>
+  <body>
+    <a-scene
+      mindar-image="imageTargetSrc: assets/targets.mind; maxTrack: 2;"
+      color-space="sRGB"
+      renderer="colorManagement: true, physicallyCorrectLights"
+      vr-mode-ui="enabled: false"
+      device-orientation-permission-ui="enabled: false">
+
+      <!-- Preload videos -->
+      <a-assets>
+        <video id="video1" src="assets/1-shorter.mp4" playsinline webkit-playsinline crossorigin="anonymous"></video>
+        <video id="video2" src="assets/2-shorter.mp4" playsinline webkit-playsinline crossorigin="anonymous"></video>
+      </a-assets>
+
+      <!-- Camera -->
+      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+      <!-- Marker 1 entity -->
+      <a-entity id="marker1" mindar-image-target="targetIndex: 0">
+        <a-plane
+          id="video1-plane"
+          src="#video1"
+          position="0 1.5 0"
+          width="2"
+          height="1.125"
+          rotation="30 0 0"
+          visible="false">
+        </a-plane>
+      </a-entity>
+
+      <!-- Marker 2 entity -->
+      <a-entity id="marker2" mindar-image-target="targetIndex: 1">
+        <a-plane
+          id="video2-plane"
+          src="#video2"
+          position="0 1.5 0"
+          width="2"
+          height="1.125"
+          rotation="30 0 0"
+          visible="false">
+        </a-plane>
+      </a-entity>
+    </a-scene>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const marker1 = document.querySelector('#marker1');
+        const marker2 = document.querySelector('#marker2');
+        const video1 = document.querySelector('#video1');
+        const video2 = document.querySelector('#video2');
+        const videoPlane1 = document.querySelector('#video1-plane');
+        const videoPlane2 = document.querySelector('#video2-plane');
+
+        let activeVideo = null;
+        let activePlane = null;
+
+        // --- Marker 1 Found ---
+        marker1.addEventListener("targetFound", () => {
+          console.log("Marker 1 Found");
+          if (activeVideo !== video1) {
+            if (activeVideo) {
+              activeVideo.pause();
+              activeVideo.currentTime = 0; // reset old video
+              activePlane.setAttribute('visible', 'false');
+            }
+            activeVideo = video1;
+            activePlane = videoPlane1;
+            videoPlane1.setAttribute('visible', 'true');
+            video1.play();
+          }
+        });
+
+        marker1.addEventListener("targetLost", () => {
+          console.log("Marker 1 Lost → keeping video visible");
+        });
+
+        // --- Marker 2 Found ---
+        marker2.addEventListener("targetFound", () => {
+          console.log("Marker 2 Found");
+          if (activeVideo !== video2) {
+            if (activeVideo) {
+              activeVideo.pause();
+              activeVideo.currentTime = 0; // reset old video
+              activePlane.setAttribute('visible', 'false');
+            }
+            activeVideo = video2;
+            activePlane = videoPlane2;
+            videoPlane2.setAttribute('visible', 'true');
+            video2.play();
+          }
+        });
+
+        marker2.addEventListener("targetLost", () => {
+          console.log("Marker 2 Lost → keeping video visible");
+        });
+      });
+    </script>
+  </body>
+</html>
